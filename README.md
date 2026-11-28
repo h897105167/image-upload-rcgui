@@ -94,6 +94,12 @@ npm run dev        # rebuild on change
 
 `main.js` is the only artifact Obsidian loads besides `manifest.json`; `src/` is TypeScript and is not shipped. Reload the plugin in Obsidian after a rebuild.
 
+## Building in CI
+
+`.github/workflows/ci.yml` runs on every push, every pull request, on demand and once a day at 19:53 UTC: `npm ci`, `npm run typecheck`, `npm run build`, then a check that the committed `main.js` matches what the source builds. A drifted `main.js` fails the job rather than shipping a plugin that behaves differently from its source.
+
+To download a build from Actions, run the workflow by hand (`Actions` → `ci` → `Run workflow`, pick the branch). The artifact `image-upload-rcgui-package` holds `main.js`, `manifest.json` and `dist/image-upload-rcgui-<version>.zip`. Publishing stays with `release.yml`, which only runs for a tag that matches `manifest.json`.
+
 ## Known limits
 
 - Design assumes one vault owner: settings are per vault, and uploads are not attributed to anyone.
