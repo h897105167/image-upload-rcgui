@@ -1,0 +1,74 @@
+# 检查与产物都在云上跑：这台仓库以前只有 release.yml，推代码、发 PR 都不会编一次。
+#
+# 这里做两件事：确认 TypeScript 编得过、类型没错；把 main.js / manifest.json / zip 留成
+# artifact，谁没有 Node 环境都能在 Actions 页面下载到现成包。
+# 发布仍然只在 release.yml 里，且只对匹配 manifest.json 版本的 tag 生效——手动跑这个工作流
+# 不会建 Release。
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+  # 每天也跑一次：esbuild、typescript、obsidian 类型任何一边更新了，没人推代码也能发现。
+  # cron 用 UTC：19:52 UTC 是北京时间 03:52。避开整点，GitHub 的整点排队最久。
+  schedule:
+    - cron: "52 19 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci --no-audit --no-fund
+
+      - name: 类型检查
+        run: npm run typecheck
+
+      - name: 构建
+        run: npm run build
+
+      # Obsidian 直接加载仓库里的 main.js，不看 src/。两者不一致时插件的行为和源码对不上，
+      # 排查时会看错地方，所以这里点出来。只是警告不失败：这里不替作者提交构建产物。
+      - name: 检查 main.js 与源码是否同步
+        run: |
+          if git diff --quiet -- main.js; then
+            echo "main.js 与本次构建一致。"
+          else
+            echo "::warning::main.js 和源码构建结果不一致：Obsidian 加载的是仓库里的 main.js，请把重新构建的产物一起提交。"
+            git diff --stat -- main.js
+          fi
+
+      - name: 打包
+        run: |
+          ver=$(node -p "require('./manifest.json').version")
+          mkdir -p dist
+          cp main.js manifest.json dist/
+          (cd dist && zip -q "image-upload-rcgui-${ver}.zip" main.js manifest.json)
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-upload-rcgui-package
+          path: |
+            main.js
+            manifest.json
+            dist/*.zip
+          if-no-files-found: error
+          retention-days: 14
