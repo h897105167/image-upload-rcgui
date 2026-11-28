@@ -96,7 +96,7 @@ npm run dev        # rebuild on change
 
 ## Building in CI
 
-`.github/workflows/ci.yml` runs on every push, every pull request, on demand and once a day at 19:53 UTC: `npm ci`, `npm run typecheck`, `npm run build`, then a check that the committed `main.js` matches what the source builds. A drifted `main.js` fails the job rather than shipping a plugin that behaves differently from its source.
+`.github/workflows/ci.yml` runs on every push to `main` or `master`, every pull request, on demand and once a day at 19:52 UTC: `npm ci`, `npm run typecheck`, `npm run build`, then a check that the committed `main.js` matches what the source builds. A drifted `main.js` only prints a warning: the workflow does not commit build output for you, it points at the mismatch so a stale `main.js` cannot go unnoticed.
 
 To download a build from Actions, run the workflow by hand (`Actions` → `ci` → `Run workflow`, pick the branch). The artifact `image-upload-rcgui-package` holds `main.js`, `manifest.json` and `dist/image-upload-rcgui-<version>.zip`. Publishing stays with `release.yml`, which only runs for a tag that matches `manifest.json`.
 
