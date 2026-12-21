@@ -4,6 +4,7 @@
   "description": "Obsidian plugin that uploads images to the RCGUI imagehost plugin over HTTP.",
   "type": "module",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "dev": "node esbuild.mjs --watch",
     "build": "node esbuild.mjs --production",

@@ -107,3 +107,7 @@ To download a build from Actions, run the workflow by hand (`Actions` → `ci` �
 - `上传后删除本地文件` can only send vault files to the trash; files outside the vault are not touched.
 - Animated GIFs are never re-encoded, so they upload at full size and can hit the host limit.
 - The plugin has no `styles.css`; the status bar and notices are plain Obsidian UI.
+
+## License
+
+[MITNC-1.0](LICENSE) — MIT + NO CLAUDE. See [LICENSE](LICENSE).

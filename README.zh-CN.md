@@ -101,3 +101,7 @@ npm run dev        # 改文件就重构建
 - `上传后删除本地文件` 只能把库里的文件送进回收站；库外的文件一律不碰。
 - 动图 GIF 永远不会被重编码，所以按原大小上传，可能撞上宿主上限。
 - 插件没有 `styles.css`：状态栏和提示都是 Obsidian 原生样式。
+
+## 许可
+
+[MITNC-1.0](LICENSE) —— MIT + NO CLAUDE，见 [LICENSE](LICENSE)。
